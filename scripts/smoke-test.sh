@@ -67,6 +67,17 @@ echo mercados.bcb serie-temporal
 python -m mercados.bcb serie-temporal -i 2024-10-01 -f 2024-12-31 -F md CDI
 python -m mercados.bcb serie-temporal -i 2025-01-01 'Dólar compra' "${DATA_PATH}/bcb-serie-temporal-Dólar-compra.md"
 
+for serie in \
+  'Base monetária' \
+  'Base monetária ampliada' \
+  'Reservas bancárias' \
+  'Depósitos voluntários remunerados' \
+  'Meios de pagamento - M1' \
+  'Meios de pagamento - M4'; do
+  echo "mercados.bcb serie-temporal ${serie}"
+  python -m mercados.bcb serie-temporal -i 2024-01-01 -f 2024-03-31 "$serie" "${DATA_PATH}/bcb-serie-temporal-${serie// /-}.csv" || exit $?
+done
+
 
 # B3
 
