@@ -76,6 +76,7 @@ v3)](https://www.gnu.org/licenses/lgpl-3.0.pt-br.html). Em resumo:
   - [Sistema Gerenciador de Séries
     Temporais](https://www3.bcb.gov.br/sgspub/localizarseries/localizarSeries.do?method=prepararTelaLocalizarSeries):
     milhares de séries temporais, incluindo Selic, CDI e também publicadas por outros órgãos, como IPCA e IGP-M
+  - Agregados monetários: base monetária restrita e ampliada, seus componentes e meios de pagamento (M1 a M4)
 - [Secretaria do Tesouro Nacional](https://www.gov.br/tesouronacional/pt-br):
   - Histórico de preços de títulos
 - [B3](https://www.b3.com.br/pt_br/para-voce):

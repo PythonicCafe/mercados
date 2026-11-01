@@ -129,6 +129,18 @@ class BancoCentral:
         "Dólar Canadense compra": 21636,  # Frequência: diária. Fonte: PTAX
         "CAD venda": 21635,  # Frequência: diária. Fonte: PTAX
         "CAD compra": 21636,  # Frequência: diária. Fonte: PTAX
+        # Agregados monetários (saldo em final de período, em milhares de unidades monetárias correntes)
+        "Base monetária": 1788,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Base monetária ampliada": 1833,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Papel-moeda em circulação": 1786,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Reservas bancárias": 1787,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Depósitos compulsórios em espécie": 1828,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Depósitos voluntários remunerados": 28964,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Títulos públicos federais": 7535,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Meios de pagamento - M1": 27791,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Meios de pagamento - M2": 27810,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Meios de pagamento - M3": 27813,  # Frequência: mensal. Fonte: BCB-Dstat
+        "Meios de pagamento - M4": 27815,  # Frequência: mensal. Fonte: BCB-Dstat
         # Outras
         "Saldo de depósitos de poupança": 239,  # Frequência: diário. Fonte: Sisbacen PESP300
         "Reservas internacionais": 13621,  # Frequência: diária. Fonte: BCB-DSTAT
