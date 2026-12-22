@@ -47,6 +47,14 @@ def test_dicts_to_file_tsv():
     assert_dicts_to_file(data, "tsv", esperado)
 
 
+@pytest.mark.parametrize("fmt", ["txt", "md", "markdown"])
+def test_dicts_to_file_preserva_zero_e_false(fmt: str) -> None:
+    dados = [{"inteiro": 0, "decimal": Decimal("0.00"), "ativo": False, "nulo": None}]
+    saida = StringIO()
+    dicts_to_file(dados, fmt, saida)
+    assert "|       0 |    0.00 | False |      |" in saida.getvalue().splitlines()
+
+
 def test_dicts_to_file_txt():
     esperado = dedent("""
         +------------+----------+

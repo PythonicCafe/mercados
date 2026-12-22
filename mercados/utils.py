@@ -3,6 +3,7 @@ import datetime
 import re
 import socket
 import subprocess
+from collections.abc import Mapping, Sequence
 from dataclasses import fields as dataclass_fields
 from decimal import Decimal
 from functools import lru_cache
@@ -101,7 +102,7 @@ def define_formato(fmt: Optional[str], arquivo: Path):
     return formato_por_extensao(arquivo)
 
 
-def dicts_to_file(data: list[dict], fmt: str, fobj: TextIO):
+def dicts_to_file(data: Sequence[Mapping[str, object]], fmt: str, fobj: TextIO) -> None:
     """Convert a list of dictionaries to a string representation in a specific format and write it to the file-object.
 
     Values are not expected to have new-line (\n) and if the markdown format is used, it won't escape special chars,
@@ -133,7 +134,7 @@ def dicts_to_file(data: list[dict], fmt: str, fobj: TextIO):
         # TODO: escape markdown chars
         max_length = [len(value) for value in header]
 
-        def values_as_str(values, separator="|", space=" "):
+        def values_as_str(values: list[str], separator: str = "|", space: str = " ") -> str:
             return (
                 f"{separator}{space}"
                 + f"{space}{separator}{space}".join(
@@ -144,7 +145,7 @@ def dicts_to_file(data: list[dict], fmt: str, fobj: TextIO):
 
         values = []
         for row in data:
-            row_values = [str(row.get(key) or "") for key in header]
+            row_values = ["" if (value := row.get(key)) is None else str(value) for key in header]
             for index, value in enumerate(row_values):
                 if len(value) > max_length[index]:
                     max_length[index] = len(value)
