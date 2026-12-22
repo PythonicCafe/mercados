@@ -1418,25 +1418,34 @@ class B3:
             return json_decode(text) if text else {}
         return response
 
-    def paginate(self, base_url, url_params=None, params=None, method="GET"):
+    def paginate(
+        self,
+        base_url: str,
+        url_params: dict[str, str | int] | None = None,
+        params: dict[str, str | int] | None = None,
+        method: str = "GET",
+    ) -> Iterator[dict[str, object]]:
         url_params = url_params or {}
-        if "pageNumber" not in url_params:
-            url_params["pageNumber"] = 1
-        if "pageSize" not in url_params:
-            url_params["pageSize"] = 100
-        finished = False
-        while not finished:
+        url_params.setdefault("pageNumber", 1)
+        url_params.setdefault("pageSize", 100)
+        while True:
             response = self.request(base_url, url_params, params=params, method=method)
             if isinstance(response, list):
                 yield from response
-                finished = True
-            elif isinstance(response, dict):
-                if "results" in response:
-                    yield from response["results"]
-                    finished = url_params["pageNumber"] >= response["page"]["totalPages"]
-                    url_params["pageNumber"] += 1
-                else:
-                    yield response
+                return
+            if not isinstance(response, dict):
+                raise ValueError(
+                    f"Resposta inesperada de {base_url}: esperado objeto ou lista, recebido {type(response).__name__}"
+                )
+            if "results" not in response:
+                yield response
+                return
+
+            yield from response["results"]
+            pagina = int(url_params["pageNumber"])
+            url_params["pageNumber"] = pagina + 1
+            if pagina >= response["page"]["totalPages"]:
+                return
 
     def _fundos_listados_por_tipo(self, tipo, detalhe=True):
         objs = self.paginate(
