@@ -81,7 +81,9 @@ v3)](https://www.gnu.org/licenses/lgpl-3.0.pt-br.html). Em resumo:
   - Histórico de preços de títulos
 - [B3](https://www.b3.com.br/pt_br/para-voce):
   - Valor histórico de diversos índices
-  - Cotação diária da negociação em bolsa (um registro por ativo)
+  - Cotação diária da negociação em bolsa (um registro por ativo). Se a B3 devolver um arquivo vazio, o que pode
+    ocorrer em dias sem pregão, `B3.negociacao_bolsa` lança `ValueError` ao iniciar a iteração. O comando
+    `mercados b3 negociacao-bolsa` encerra com código 1 sem criar nem sobrescrever o CSV.
   - Preços a cada 5 minutos do último pregão por ativo (com atraso de 15min)
   - Negociações intradiárias em bolsa (um registro por negociação)
   - Cotação diária da negociação em balcão

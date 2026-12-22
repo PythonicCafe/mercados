@@ -3,7 +3,10 @@ import csv
 import datetime
 import io
 import json
+import sys
 import time
+from argparse import Namespace
+from collections.abc import Iterator
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal
@@ -398,7 +401,7 @@ class NegociacaoBolsa:
         assert not row, f"Dados de negociação não extraídos: {row=}"
         return obj
 
-    def serialize(self):
+    def serialize(self) -> dict[str, int | str | Decimal | datetime.date | None]:
         return {
             "quantidade": self.quantidade,
             "pontos_strike": self.pontos_strike,
@@ -1298,7 +1301,7 @@ class B3:
     def _make_url_params(self, params):
         return base64.b64encode(json.dumps(params, separators=(",", ":")).encode("utf-8")).decode("ascii")
 
-    def url_negociacao_bolsa(self, frequencia: str, data: datetime.date):
+    def url_negociacao_bolsa(self, frequencia: str, data: datetime.date) -> str | None:
         """
         :param frequencia: deve ser "dia", "mês" ou "ano"
         :param data: data desejada (use o dia "01" caso frequência seja "mês" e o dia e mês "01" caso frequência seja
@@ -1314,14 +1317,17 @@ class B3:
         elif frequencia == "ano":
             date = data.strftime("%Y")
             return f"https://bvmf.bmfbovespa.com.br/InstDados/SerHist/COTAHIST_A{date}.ZIP"
+        return None
 
-    def negociacao_bolsa(self, frequencia: str, data: datetime.date):
+    def negociacao_bolsa(self, frequencia: str, data: datetime.date) -> Iterator[NegociacaoBolsa]:
         """
         Baixa cotação para uma determinada data (dia, mês ou ano)
 
         :param frequencia: deve ser "dia", "mês" ou "ano"
         :param data: data das cotações a serem baixadas (use o dia "01" caso frequência seja "mês" e o dia e mês "01"
         caso frequência seja "ano")
+
+        :raises ValueError: se a B3 devolver um arquivo vazio.
 
         Horários de atualização, de acordo com meus testes:
         - Diária: 23:31:45 GMT
@@ -1334,10 +1340,8 @@ class B3:
         url = self.url_negociacao_bolsa(frequencia, data)
         # TODO: salvar arquivo em cache
         response = self.session.get(url, verify=False, timeout=self.timeout)
-        if len(response.content) == 0:  # Arquivo vazio (provavelmente dia sem pregão)
-            return ValueError(
-                f"Data {data} possui arquivo de cotação vazio (provavelmente não teve pregão ou data no futuro)"
-            )
+        if not response.content:
+            raise ValueError(f"O arquivo de cotação de {data} está vazio. Verifique se houve pregão.")
         zf = ZipFile(io.BytesIO(response.content))
         if len(zf.filelist) != 1:
             filenames = ", ".join(sorted(info.filename for info in zf.filelist))
@@ -2072,9 +2076,9 @@ class B3:
         response = self.request(url, decode_json=True, verify_ssl=False)
         data = parse_date("iso-date", response["TradgFlr"]["date"])
         ticker = response["TradgFlr"]["scty"]["symb"]
-        assert (
-            ticker.lower().strip() == codigo_negociacao.lower().strip()
-        ), f"Código negociação retornado diferente do fornecido: {repr(ticker)} vs {repr(codigo_negociacao)}"
+        assert ticker.lower().strip() == codigo_negociacao.lower().strip(), (
+            f"Código negociação retornado diferente do fornecido: {repr(ticker)} vs {repr(codigo_negociacao)}"
+        )
         return [PrecoAtivo.from_dict(data, ticker, obj) for obj in response["TradgFlr"]["scty"]["lstQtn"]]
 
     # TODO: implementar valor de mercado das empresas
@@ -2304,7 +2308,7 @@ def _configura_parser_cli(parser):
     subparser_clearing_termo_eletronico.add_argument("csv_filename", type=Path, help="Nome do CSV a ser criado")
 
 
-def main(args):
+def main(args: Namespace) -> int:
     import datetime
 
     from mercados.utils import day_range
@@ -2584,15 +2588,24 @@ def main(args):
     elif comando == "negociacao-bolsa":
         frequencia = args.frequencia
         data = args.data
+        csv_filename = args.csv_filename
+
+        negocios = b3.negociacao_bolsa(frequencia, data)
+        try:
+            primeiro = next(negocios, None)
+        except ValueError as erro:
+            print(erro, file=sys.stderr)
+            return 1
+        if primeiro is None:
+            print(f"Nenhuma cotação encontrada para {data}.", file=sys.stderr)
+            return 1
 
         with csv_filename.open(mode="w") as csv_fobj:
-            writer = None
-            for row in b3.negociacao_bolsa(frequencia, data):
-                row = row.serialize()
-                if writer is None:
-                    writer = csv.DictWriter(csv_fobj, fieldnames=list(row.keys()))
-                    writer.writeheader()
-                writer.writerow(row)
+            registro = primeiro.serialize()
+            writer = csv.DictWriter(csv_fobj, fieldnames=list(registro))
+            writer.writeheader()
+            writer.writerow(registro)
+            writer.writerows(negocio.serialize() for negocio in negocios)
 
     elif comando == "intradiaria-baixar":
         data = args.data
@@ -2810,7 +2823,6 @@ def main(args):
 
 if __name__ == "__main__":
     import argparse
-    import sys
 
     parser = argparse.ArgumentParser(description=_DESCRICAO_CLI)
     _configura_parser_cli(parser)

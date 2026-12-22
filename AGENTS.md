@@ -29,6 +29,7 @@ Com `ENV_TYPE=development`, os alvos que executam a aplicação rodam diretament
 - A CLI registra módulos de fonte em `mercados.__main__`. Cada módulo participante expõe `_DESCRICAO_CLI`, `_configura_parser_cli(parser)` e `main(args) -> int`; mantenha esse contrato ao adicionar uma fonte ou subcomando.
 - Use `argparse`, `Path` para argumentos de caminho e opções longas em _kebab-case_. Dados exportados vão para _stdout_; status e erros vão para _stderr_. A lógica de coleta e transformação não deve imprimir diretamente.
 - Preserve os formatos de exportação e use `dicts_to_file` para a saída tabular. Crie diretórios pais antes de gravar um arquivo.
+- Em `b3 negociacao-bolsa`, só abra o CSV para escrita depois de obter a primeira cotação. Sem cotações, sinalize o erro e preserve o arquivo existente.
 - Para módulos de coleta que possam ser usados isoladamente, mantenha o ponto de entrada `if __name__ == "__main__":` compatível com a CLI principal.
 
 ## Testes e documentação
